@@ -11,7 +11,7 @@ jobs:
     name: Policy evaluation and evidence
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: dtolnay/rust-toolchain@stable
         with:
           toolchain: 1.90.0
@@ -37,7 +37,7 @@ jobs:
           sarif_file: ${{ runner.temp }}/scg.sarif
       - name: Preserve signed audit evidence
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: signed-policy-gate-evidence
           path: |
