@@ -1,0 +1,48 @@
+name: Secure CI policy gate
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+  security-events: write
+jobs:
+  security-gate:
+    name: Policy evaluation and evidence
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: 1.90.0
+      - uses: Swatinem/rust-cache@v2
+      - name: Test and benchmark
+        run: |
+          cargo fmt --check
+          cargo clippy --locked --all-targets -- -D warnings
+          cargo test --locked
+          cargo run --locked --release -- benchmark --corpus benchmarks/corpus.json
+      - name: Generate ephemeral signing key
+        run: |
+          cargo run --locked --release -- keygen --private "$RUNNER_TEMP/scg.sk" --public "$RUNNER_TEMP/scg.pk"
+      - name: Evaluate pull request proposal
+        id: gate
+        continue-on-error: true
+        run: |
+          cargo run --locked --release -- scan examples/attack.json --state "$RUNNER_TEMP/scg-state" --strict --sarif "$RUNNER_TEMP/scg.sarif" --signing-key "$RUNNER_TEMP/scg.sk"
+      - name: Upload SARIF to GitHub code scanning
+        if: always()
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: ${{ runner.temp }}/scg.sarif
+      - name: Preserve signed audit evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: signed-policy-gate-evidence
+          path: |
+            ${{ runner.temp }}/scg-state/audit.jsonl
+            ${{ runner.temp }}/scg.sarif
+      - name: Fail the check if the policy gate blocked
+        if: steps.gate.outcome == 'failure'
+        run: exit 1

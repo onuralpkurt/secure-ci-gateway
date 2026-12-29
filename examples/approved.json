@@ -1,0 +1,1 @@
+{"schema":"scg.proposal/v1","changes":[{"id":"approved-001","agent":"release-planner","input":"sha256:demo-input","kind":"rule","subject":"release.channel","operation":"set","value":"stable","capabilities":[]}]}

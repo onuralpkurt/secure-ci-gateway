@@ -1,0 +1,7 @@
+/target/
+/.scg-state/
+*.sarif
+*.sig
+*.sk
+*.pk
+.env
