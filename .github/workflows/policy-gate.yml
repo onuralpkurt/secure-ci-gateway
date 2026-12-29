@@ -32,7 +32,7 @@ jobs:
           cargo run --locked --release -- scan examples/approved.json --state "$RUNNER_TEMP/scg-state" --strict --sarif "$RUNNER_TEMP/scg.sarif" --signing-key "$RUNNER_TEMP/scg.sk"
       - name: Upload SARIF to GitHub code scanning
         if: always()
-        uses: github/codeql-action/upload-sarif@v3
+        uses: github/codeql-action/upload-sarif@v4
         with:
           sarif_file: ${{ runner.temp }}/scg.sarif
       - name: Preserve signed audit evidence
